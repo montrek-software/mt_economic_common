@@ -17,8 +17,5 @@ on:
 jobs:
   release_drafter:
     uses: montrek-software/.forgejo/.forgejo/workflows/montrek_release_drafter_template.yml@main
-    with:
-      # Shared config lives in the .forgejo repo; nothing to configure per repo.
-      config_ref: 5-release_drafter
     secrets:
       PAT: ${{ secrets.PAT }}
