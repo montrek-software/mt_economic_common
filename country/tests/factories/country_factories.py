@@ -1,4 +1,3 @@
-
 import factory
 from baseclasses.tests.factories.montrek_factory_schemas import (
     MontrekHubFactory,
@@ -6,7 +5,9 @@ from baseclasses.tests.factories.montrek_factory_schemas import (
     MontrekSatelliteFactory,
     MontrekTSSatelliteFactory,
 )
-from data_import.api_import.tests.factories.api_data_import_registry_factories import ApiDataImportRegistryBaseSatelliteFactory
+from data_import.base.tests.factories.data_import_registry_factories import (
+    DataImportRegistryBaseSatelliteFactory,
+)
 
 
 class CountryHubFactory(MontrekHubFactory):
@@ -55,9 +56,10 @@ class CountryApiUploadRegistryHubFactory(MontrekHubFactory):
 
 
 class CountryApiUploadRegistryStaticSatelliteFactory(
-    ApiDataImportRegistryBaseSatelliteFactory
+    DataImportRegistryBaseSatelliteFactory
 ):
     class Meta:
         model = "country.CountryApiUploadRegistryStaticSatellite"
 
     hub_entity = factory.SubFactory(CountryApiUploadRegistryHubFactory)
+    import_url = factory.Faker("url")
