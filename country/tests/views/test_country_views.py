@@ -1,4 +1,7 @@
+import datetime
+
 from django.urls import reverse
+from django.utils import timezone
 from django_pandas.io import read_frame
 from testing.test_cases import view_test_cases as vtc
 
@@ -231,3 +234,26 @@ class TestCountryOecdDataApi(vtc.MontrekRestApiViewTestCase):
                 "inflation": 400.0,
             },
         ]
+
+
+class TestCountryPageTitleAtTheReferenceDate(vtc.MontrekViewTestCase):
+    viewname = "country_details"
+    view_class = views.CountryDetailsView
+
+    def build_factories(self):
+        changed = timezone.make_aware(datetime.datetime(2020, 1, 1))
+        first = CountryStaticSatelliteFactory(
+            country_name="Old name", state_date_end=changed
+        )
+        self.hub = first.hub_entity
+        CountryStaticSatelliteFactory(
+            hub_entity=self.hub, country_name="New name", state_date_start=changed
+        )
+
+    def url_kwargs(self) -> dict:
+        return {"pk": self.hub.pk}
+
+    def test_page_title_of_the_reference_date(self):
+        response = self.client.get(self.url, {"reference_date": "2019-05-01"})
+
+        self.assertEqual(response.context["page_title"], "Old name")

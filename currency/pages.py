@@ -1,7 +1,7 @@
 from django.urls import reverse
 
 from baseclasses.dataclasses.view_classes import TabElement
-from baseclasses.pages import MontrekPage
+from baseclasses.pages import MontrekDetailsPage, MontrekPage
 from mt_economic_common.currency.repositories.currency_repository import (
     CurrencyRepository,
 )
@@ -26,15 +26,10 @@ class CurrencyAppPage(MontrekPage):
         ]
 
 
-class CurrencyPage(MontrekPage):
+class CurrencyPage(MontrekDetailsPage):
+    repository_class = CurrencyRepository
+    title_field = "ccy_name"
     show_date_range_selector = True
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        if "pk" not in kwargs:
-            raise ValueError("CurrencyPage needs pk specified in url!")
-        self.obj = CurrencyRepository().receive().get(pk=kwargs["pk"])
-        self.page_title = self.obj.ccy_name
 
     def get_tabs(self):
         details_tab = TabElement(

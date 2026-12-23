@@ -1,6 +1,6 @@
 from django.urls import reverse
-from baseclasses.dataclasses.view_classes import TabElement, ActionElement
-from baseclasses.pages import MontrekPage
+from baseclasses.dataclasses.view_classes import TabElement
+from baseclasses.pages import MontrekDetailsPage, MontrekPage
 from mt_economic_common.credit_institution.repositories.credit_institution_repository import (
     CreditInstitutionRepository,
 )
@@ -18,15 +18,9 @@ class CreditInstitutionAppPage(MontrekPage):
         return (overview_tab,)
 
 
-class CreditInstitutionPage(MontrekPage):
-    repository = CreditInstitutionRepository({})
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        if "pk" not in kwargs:
-            raise ValueError("AccountPage needs pk specified in url!")
-        self.obj = self.repository.receive().get(pk=kwargs["pk"])
-        self.page_title = self.obj.credit_institution_name
+class CreditInstitutionPage(MontrekDetailsPage):
+    repository_class = CreditInstitutionRepository
+    title_field = "credit_institution_name"
 
     def get_tabs(self):
         view_tab = TabElement(
