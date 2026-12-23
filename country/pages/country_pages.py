@@ -1,7 +1,7 @@
 from django.urls import reverse
 from mt_economic_common.country.repositories.country_repository import CountryRepository
 from baseclasses.dataclasses.view_classes import TabElement
-from baseclasses.pages import MontrekPage
+from baseclasses.pages import MontrekDetailsPage, MontrekPage
 
 
 class CountryOverviewPage(MontrekPage):
@@ -22,17 +22,10 @@ class CountryOverviewPage(MontrekPage):
         return (overview_tab, api_registry_tab)
 
 
-class CountryPage(MontrekPage):
+class CountryPage(MontrekDetailsPage):
+    repository_class = CountryRepository
+    title_field = "country_name"
     show_date_range_selector = True
-
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        if "pk" not in kwargs:
-            raise ValueError("CountryPage needs pk specified in url!")
-        repo = CountryRepository()
-        self.hub = repo.get_hub_by_id(kwargs["pk"])
-        self.obj = CountryRepository().receive().get(hub=self.hub)
-        self.page_title = self.obj.country_name
 
     def get_tabs(self):
         details_tab = TabElement(

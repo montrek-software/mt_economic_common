@@ -2,6 +2,7 @@ import datetime
 from decimal import Decimal
 
 from django.urls import reverse
+from django.utils import timezone
 
 from mt_economic_common.currency.repositories.currency_repository import (
     CurrencyRepository,
@@ -134,3 +135,26 @@ class TestCurrencyReportView(vtc.MontrekReportViewTestCase):
         line = plot.figure.data[0]
         self.assertEqual([str(x) for x in line.x], ["2026-10-01", "2026-10-02"])
         self.assertEqual(list(line.y), [0.89, 0.8908686])
+
+
+class TestCurrencyPageTitleAtTheReferenceDate(vtc.MontrekViewTestCase):
+    viewname = "currency_details"
+    view_class = views.CurrencyDetailView
+
+    def build_factories(self):
+        changed = timezone.make_aware(datetime.datetime(2020, 1, 1))
+        first = CurrencyStaticSatelliteFactory(
+            ccy_name="Old name", state_date_end=changed
+        )
+        self.hub = first.hub_entity
+        CurrencyStaticSatelliteFactory(
+            hub_entity=self.hub, ccy_name="New name", state_date_start=changed
+        )
+
+    def url_kwargs(self) -> dict:
+        return {"pk": self.hub.pk}
+
+    def test_page_title_of_the_reference_date(self):
+        response = self.client.get(self.url, {"reference_date": "2019-05-01"})
+
+        self.assertEqual(response.context["page_title"], "Old name")

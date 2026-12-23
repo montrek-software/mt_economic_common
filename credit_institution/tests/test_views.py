@@ -1,3 +1,6 @@
+import datetime
+
+from django.utils import timezone
 from mt_economic_common.credit_institution.tests.factories.credit_institution_factories import (
     CreditInstitutionStaticSatelliteFactory,
 )
@@ -35,3 +38,28 @@ class TestCreditInstitutionCreateView(vtc.MontrekCreateViewTestCase):
             "credit_institution_bic": "TESTBIC",
             "account_upload_method": "none",
         }
+
+
+class TestCreditInstitutionPageTitleAtTheReferenceDate(vtc.MontrekViewTestCase):
+    viewname = "credit_institution_details"
+    view_class = views.CreditIntitutionDetailView
+
+    def build_factories(self):
+        changed = timezone.make_aware(datetime.datetime(2020, 1, 1))
+        first = CreditInstitutionStaticSatelliteFactory(
+            credit_institution_name="Old name", state_date_end=changed
+        )
+        self.hub = first.hub_entity
+        CreditInstitutionStaticSatelliteFactory(
+            hub_entity=self.hub,
+            credit_institution_name="New name",
+            state_date_start=changed,
+        )
+
+    def url_kwargs(self) -> dict:
+        return {"pk": self.hub.pk}
+
+    def test_page_title_of_the_reference_date(self):
+        response = self.client.get(self.url, {"reference_date": "2019-05-01"})
+
+        self.assertEqual(response.context["page_title"], "Old name")
